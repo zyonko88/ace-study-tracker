@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>学習記録 | エースアカデミー現役生</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
+<style>
+  :root {
+    --font-sans: -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Yu Gothic', sans-serif;
+    --color-bg: #ffffff;
+    --color-bg2: #f8f7f5;
+    --color-text: #1a1a1a;
+    --color-text2: #6b6b6b;
+    --color-border: rgba(0,0,0,0.1);
+    --color-border2: rgba(0,0,0,0.2);
+    --r-md: 8px;
+    --r-lg: 12px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--font-sans); background: var(--color-bg); color: var(--color-text); max-width: 480px; margin: 0 auto; padding-bottom: 40px; }
+  .tabs { display: flex; border-bottom: 0.5px solid var(--color-border); }
+  .tab-btn { flex: 1; padding: 10px 4px; font-size: 13px; cursor: pointer; color: var(--color-text2); border: none; background: none; border-bottom: 2px solid transparent; }
+  .tab-btn.on { color: var(--color-text); border-bottom-color: var(--color-text); font-weight: 500; }
+  .screen { display: none; padding: 12px 1rem; }
+  .screen.on { display: block; }
+  .card { background: var(--color-bg); border: 0.5px solid var(--color-border); border-radius: var(--r-lg); padding: 12px; }
+  .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; }
+  .book-row { border: 0.5px solid var(--color-border); border-radius: var(--r-md); padding: 10px 12px; margin-bottom: 8px; background: var(--color-bg); }
+  .pbar { height: 4px; background: var(--color-bg2); border-radius: 2px; overflow: hidden; }
+  .pbar-in { height: 4px; border-radius: 2px; transition: width 0.3s; }
+  .lf { background: var(--color-bg2); border-radius: var(--r-md); padding: 10px; margin-top: 8px; display: none; }
+  .lf.on { display: block; }
+  .btn { padding: 5px 10px; border: 0.5px solid var(--color-border2); border-radius: var(--r-md); background: transparent; font-size: 12px; cursor: pointer; color: var(--color-text); }
+  .btn:hover { background: var(--color-bg2); }
+  .stog { display: flex; align-items: center; gap: 8px; padding: 10px 0; cursor: pointer; border: none; background: none; width: 100%; text-align: left; }
+  .sbooks { display: none; }
+  .sbooks.on { display: block; }
+  .tip-c { border-radius: 0 var(--r-md) var(--r-md) 0; padding: 10px 12px; margin-bottom: 10px; }
+  input[type=number] { padding: 6px 8px; border: 0.5px solid var(--color-border2); border-radius: var(--r-md); font-size: 13px; background: var(--color-bg); color: var(--color-text); width: 100%; }
+  .back-link { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--color-text2); text-decoration: none; padding: 12px 1rem; }
+  .back-link:hover { color: var(--color-text); }
+</style>
+</head>
+<body>
+
+<a href="index.html" class="back-link">
+  <i class="ti ti-arrow-left" style="font-size:16px;"></i>トップに戻る
+</a>
+
+<div style="padding: 0 1rem 0;">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:2px;">
+    <p style="font-size:17px; font-weight:500;">学習記録</p>
+    <span style="font-size:12px; color:var(--color-text2);" id="dd"></span>
+  </div>
+  <p style="font-size:12px; color:var(--color-text2);">エースアカデミー 現役生</p>
+</div>
+
+<div class="tabs" style="margin-top:10px;">
+  <button class="tab-btn on" onclick="sw('home',this)">ホーム</button>
+  <button class="tab-btn" id="rec-tab" onclick="sw('record',this)">記録する</button>
+  <button class="tab-btn" onclick="sw('tips',this)">ポイント</button>
+</div>
+
+<div id="tab-home" class="screen on"></div>
+<div id="tab-record" class="screen"></div>
+<div id="tab-tips" class="screen"></div>
+
+<script>
+const SJ={
+  eng:{name:'英語',c:'#378ADD',bg:'#E6F1FB',t:'#0C447C',books:[
+    {id:'duo',name:'DUO（青字）',daily:true},
+    {id:'nxt',name:'ネクステージ',daily:true},
+    {id:'eib',name:'基礎英文問題精講',daily:false},
+    {id:'sod',name:'速読英単語（必修）',daily:false}]},
+  math:{name:'数学',c:'#7F77DD',bg:'#EEEDFE',t:'#3C3489',books:[
+    {id:'m1a',name:'基礎問題精講 1A',daily:false},
+    {id:'m2b',name:'基礎問題精講 2B',daily:false},
+    {id:'m3', name:'基礎問題精講 3',daily:false},
+    {id:'clc',name:'合格る計算 1A2B',daily:true}]},
+  chem:{name:'化学',c:'#1D9E75',bg:'#E1F5EE',t:'#085041',books:[
+    {id:'uri',name:'宇宙一化学（理論）',daily:false},
+    {id:'umu',name:'宇宙一化学（無機）',daily:false},
+    {id:'uyu',name:'宇宙一化学（有機）',daily:false},
+    {id:'kch',name:'基礎問題精講 化学',daily:false}]},
+  bio:{name:'生物',c:'#639922',bg:'#EAF3DE',t:'#27500A',books:[
+    {id:'kb1',name:'基礎問精講 生物1-5章',daily:false},
+    {id:'kb2',name:'基礎問精講 生物6-9章',daily:false}]}
+};
+
+function cCol(n){return n>=5?'#3B6D11':n>=3?'#BA7517':'#888780';}
+function cBg(n){return n>=5?'#EAF3DE':n>=3?'#FAEEDA':'#F1EFE8';}
+
+function gst(){
+  try{const r=localStorage.getItem('ace3');if(r)return JSON.parse(r);}catch(e){}
+  const s={books:{},day:''};
+  Object.values(SJ).forEach(sj=>sj.books.forEach(b=>{s.books[b.id]={cy:0,pr:0,td:false};}));
+  return s;
+}
+function sv(){try{localStorage.setItem('ace3',JSON.stringify(ST));}catch(e){}}
+let ST=gst();
+
+function chkDay(){
+  const t=new Date().toDateString();
+  if(ST.day!==t){ST.day=t;Object.keys(ST.books).forEach(id=>{ST.books[id].td=false;});sv();}
+}
+chkDay();
+
+function bs(id){return ST.books[id]||{cy:0,pr:0,td:false};}
+
+function fmtDate(){
+  const d=new Date();
+  return d.getFullYear()+'/'+( d.getMonth()+1)+'/'+d.getDate();
+}
+
+function sw(id,btn){
+  ['home','record','tips'].forEach(x=>{
+    document.getElementById('tab-'+x).classList.toggle('on',x===id);
+  });
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+}
+
+function openSj(sid){
+  const el=document.getElementById('sb-'+sid);
+  const ch=document.getElementById('ch-'+sid);
+  if(el){el.classList.add('on');}
+  if(ch){ch.style.transform='rotate(180deg)';}
+}
+
+function rHome(){
+  const tc=Object.values(ST.books).filter(b=>b.td).length;
+  const sumHtml=tc>0
+    ?'<div style="background:#EAF3DE;border-radius:8px;padding:10px 12px;font-size:13px;color:#27500A;margin-bottom:12px;"><i class="ti ti-check"></i> 今日 <strong>'+tc+'</strong> 冊を学習しました</div>'
+    :'<div style="border:0.5px solid rgba(0,0,0,0.1);border-radius:8px;padding:10px 12px;font-size:13px;color:var(--color-text2);margin-bottom:12px;"><i class="ti ti-calendar"></i> 今日はまだ記録がありません</div>';
+
+  const cards=Object.entries(SJ).map(([sid,sj])=>{
+    const cys=sj.books.map(b=>bs(b.id).cy);
+    const avg=cys.reduce((a,x)=>a+x,0)/cys.length;
+    const avgDisp=avg===0?'0':avg.toFixed(1);
+    const td=sj.books.some(b=>bs(b.id).td);
+    const dots=sj.books.map((b,i)=>'<span style="display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:'+cBg(cys[i])+';color:'+cCol(cys[i])+';font-size:10px;font-weight:500;" title="'+b.name+': '+cys[i]+'周">'+cys[i]+'</span>').join('');
+    return '<div class="card" style="border-top:2px solid '+sj.c+';cursor:pointer;" onclick="sw(\'record\',document.getElementById(\'rec-tab\'));setTimeout(()=>openSj(\''+sid+'\'),30);">'
+      +'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">'
+      +'<span style="font-weight:500;font-size:14px;color:'+sj.t+';">'+sj.name+'</span>'
+      +(td?'<span style="font-size:10px;padding:2px 6px;border-radius:999px;background:'+sj.bg+';color:'+sj.t+';">今日✓</span>':'')
+      +'</div>'
+      +'<div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:6px;">'+dots+'</div>'
+      +'<div style="font-size:11px;color:var(--color-text2);">平均 <span style="color:'+cCol(Math.round(avg))+';font-weight:500;">'+avgDisp+'周</span></div>'
+      +'</div>';
+  }).join('');
+
+  const mapRows=Object.entries(SJ).map(([sid,sj])=>{
+    const rows=sj.books.map(b=>{
+      const s=bs(b.id);const pr=Math.min(100,Math.max(0,s.pr||0));
+      return '<div style="display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:0.5px solid rgba(0,0,0,0.08);">'
+        +'<span style="width:26px;height:26px;border-radius:50%;background:'+cBg(s.cy)+';color:'+cCol(s.cy)+';font-size:11px;font-weight:500;display:flex;align-items:center;justify-content:center;flex-shrink:0;">'+s.cy+'</span>'
+        +'<div style="flex:1;min-width:0;">'
+        +'<div style="display:flex;align-items:center;gap:4px;margin-bottom:3px;">'
+        +'<span style="font-size:12px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;display:block;">'+b.name+'</span>'
+        +(s.td?'<span style="font-size:9px;padding:1px 5px;border-radius:999px;background:'+sj.bg+';color:'+sj.t+';flex-shrink:0;">今日</span>':'')
+        +(b.daily?'<span style="font-size:9px;padding:1px 5px;border-radius:999px;background:#F1EFE8;color:#5F5E5A;flex-shrink:0;">毎日</span>':'')
+        +'</div>'
+        +'<div class="pbar"><div class="pbar-in" style="width:'+pr+'%;background:'+sj.c+';"></div></div>'
+        +'</div>'
+        +'<span style="font-size:11px;color:var(--color-text2);flex-shrink:0;">'+pr+'%</span>'
+        +'</div>';
+    }).join('');
+    return '<div style="margin-bottom:12px;">'
+      +'<div style="font-size:12px;font-weight:500;color:'+sj.t+';margin-bottom:4px;display:flex;align-items:center;gap:5px;">'
+      +'<span style="width:7px;height:7px;border-radius:50%;background:'+sj.c+';display:inline-block;"></span>'+sj.name+'</div>'+rows+'</div>';
+  }).join('');
+
+  document.getElementById('tab-home').innerHTML=sumHtml
+    +'<div class="grid2" style="margin-bottom:16px;">'+cards+'</div>'
+    +'<p style="font-size:13px;font-weight:500;margin-bottom:8px;">進捗マップ</p>'
+    +'<div class="card" style="padding:10px 12px;">'+mapRows+'</div>'
+    +'<div style="margin-top:12px;border:0.5px solid var(--color-border);border-radius:8px;padding:10px 12px;">'
+    +'<p style="font-size:12px;font-weight:500;margin-bottom:6px;">周回数の目安（エースアカデミー）</p>'
+    +'<div style="font-size:12px;color:var(--color-text2);display:flex;flex-direction:column;gap:3px;">'
+    +'<div><span style="color:#888780;font-weight:500;">●1〜2周</span> ほとんど効果なし</div>'
+    +'<div><span style="color:#BA7517;font-weight:500;">●3〜4周</span> 成績が伸び始める</div>'
+    +'<div><span style="color:#3B6D11;font-weight:500;">●5周以上</span> 安定して成績が伸びる</div>'
+    +'</div></div>';
+}
+
+function rRecord(){
+  const html=Object.entries(SJ).map(([sid,sj])=>{
+    const bh=sj.books.map(b=>{
+      const s=bs(b.id);const cy=s.cy;const pr=Math.min(100,Math.max(0,s.pr||0));
+      return '<div class="book-row" id="br-'+b.id+'" style="'+(s.td?'border-color:'+sj.c+';':'')+'">'
+        +'<div style="display:flex;gap:8px;align-items:flex-start;">'
+        +'<div style="width:38px;height:38px;border-radius:50%;background:'+cBg(cy)+';display:flex;align-items:center;justify-content:center;flex-shrink:0;cursor:pointer;border:0.5px solid '+cCol(cy)+'33;" onclick="addCy(\''+b.id+'\',\''+sid+'\')" title="タップで+1周">'
+        +'<span style="font-size:16px;font-weight:500;color:'+cCol(cy)+';">'+cy+'</span></div>'
+        +'<div style="flex:1;min-width:0;">'
+        +'<div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin-bottom:2px;">'
+        +'<span style="font-size:13px;font-weight:500;">'+b.name+'</span>'
+        +(b.daily?'<span style="font-size:10px;padding:2px 5px;border-radius:999px;background:#F1EFE8;color:#5F5E5A;">毎日30分</span>':'')
+        +(s.td?'<span style="font-size:10px;padding:2px 5px;border-radius:999px;background:'+sj.bg+';color:'+sj.t+';">今日✓</span>':'')
+        +'</div>'
+        +'<p style="font-size:11px;color:var(--color-text2);margin-bottom:5px;">周完了 — <span style="color:'+sj.c+';">丸を押すと +1周</span></p>'
+        +'<div class="pbar"><div class="pbar-in" style="width:'+pr+'%;background:'+sj.c+';"></div></div>'
+        +'<div style="display:flex;justify-content:space-between;font-size:11px;color:var(--color-text2);margin-top:2px;">'
+        +'<span>今周の進捗</span><span>'+pr+'%</span></div></div>'
+        +'<button class="btn" onclick="togLf(\''+b.id+'\')" style="flex-shrink:0;" aria-label="記録する"><i class="ti ti-pencil"></i></button>'
+        +'</div>'
+        +'<div class="lf" id="lf-'+b.id+'">'
+        +'<p style="font-size:12px;font-weight:500;margin-bottom:8px;color:'+sj.t+';">今日の学習を記録</p>'
+        +'<div style="display:flex;gap:8px;">'
+        +'<div style="flex:1;"><label style="font-size:11px;color:var(--color-text2);">今周の進捗(%)</label>'
+        +'<input type="number" min="0" max="100" id="ip-'+b.id+'" placeholder="'+pr+'" style="margin-top:3px;"></div>'
+        +'<div style="flex:1;"><label style="font-size:11px;color:var(--color-text2);">学習時間(分)</label>'
+        +'<input type="number" min="0" max="300" id="im-'+b.id+'" placeholder="30" style="margin-top:3px;"></div>'
+        +'</div>'
+        +'<div style="display:flex;gap:6px;margin-top:8px;">'
+        +'<button class="btn" onclick="svLog(\''+b.id+'\',\''+sid+'\')" style="background:'+sj.bg+';border-color:'+sj.c+';color:'+sj.t+';">保存</button>'
+        +'<button class="btn" onclick="togLf(\''+b.id+'\')">キャンセル</button>'
+        +'</div></div></div>';
+    }).join('');
+    return '<div style="margin-bottom:4px;">'
+      +'<button class="stog" onclick="togSj(\''+sid+'\')">'
+      +'<span style="width:10px;height:10px;border-radius:50%;background:'+sj.c+';flex-shrink:0;"></span>'
+      +'<span style="font-size:15px;font-weight:500;flex:1;color:'+sj.t+';">'+sj.name+'</span>'
+      +'<i class="ti ti-chevron-down" id="ch-'+sid+'" style="color:var(--color-text2);transition:transform 0.2s;font-size:16px;"></i>'
+      +'</button>'
+      +'<div class="sbooks" id="sb-'+sid+'">'+bh+'</div></div>';
+  }).join('');
+
+  document.getElementById('tab-record').innerHTML=
+    '<p style="font-size:12px;color:var(--color-text2);margin-bottom:12px;">科目を開いて記録。<strong>丸い数字を押す</strong>と +1周完了。鉛筆アイコンで進捗%を記録できます。</p>'
+    +html
+    +'<div style="margin-top:16px;border-top:0.5px solid var(--color-border);padding-top:12px;text-align:center;">'
+    +'<button class="btn" style="font-size:11px;color:var(--color-text2);" onclick="if(confirm(\'全データをリセットしますか？\')){localStorage.removeItem(\'ace3\');location.reload();}">データをリセット</button>'
+    +'</div>';
+}
+
+function rTips(){
+  const tips=[
+    {c:'#A32D2D',bg:'#FCEBEB',i:'ti-alert-triangle',h:'量を減らして早く1周する',
+     b:'1周目は例題だけ・半分だけ習得するなど量を大幅に減らす。習得期間（現役生は目安2週間/冊）を守ることが最優先。遅れていたら量を減らせば必ず間に合う。'},
+    {c:'#185FA5',bg:'#E6F1FB',i:'ti-eye-off',h:'アウトプット必須',
+     b:'答えを隠して「何も見ずに自力で再現すること」がアウトプット。授業を聞くだけ・解説を読むだけ・書き写すだけは学習効果ゼロ。'},
+    {c:'#A32D2D',bg:'#FCEBEB',i:'ti-repeat',h:'5周以上で成績が安定する',
+     b:'1〜2周ではほぼ効果なし。3周以上から伸び始め、5周以上で多くの人が安定して伸びる。習得度95%以上で合格レベルになる。'},
+    {c:'#3B6D11',bg:'#EAF3DE',i:'ti-skip-forward',h:'わからない問題は即飛ばす',
+     b:'解説を読んでも理解できない問題はすぐスキップ。繰り返す中で自然とわかるようになる。質問もNG。'},
+    {c:'#854F0B',bg:'#FAEEDA',i:'ti-book',h:'メインは1教科に絞る',
+     b:'複数のメイン課題を同時進行すると効果激減。1教科のメイン問題集を2周完了してから次に進む。'},
+    {c:'#3B6D11',bg:'#EAF3DE',i:'ti-clock',h:'毎日やる課題は30分（現役生）',
+     b:'DUO・ネクステ・合格る計算は毎日30分確保。メイン課題の進みが遅い場合は毎日の時間を減らしてもOK。講師に相談しよう。'},
+    {c:'#185FA5',bg:'#E6F1FB',i:'ti-brain',h:'理解より暗記・習得を優先',
+     b:'「暗記・習得」することで成績は伸びる。丸暗記でもOK。まず模試で解けることが目標。'},
+    {c:'#A32D2D',bg:'#FCEBEB',i:'ti-ban',h:'自己流の解法はNG',
+     b:'問題集の解法をそのまま習得する。別解で解けても模範解法を必ず習得。自己流は試験本番で通用しない。'},
+  ];
+  const th=tips.map(t=>
+    '<div class="tip-c" style="border-left:3px solid '+t.c+';background:'+t.bg+';">'
+    +'<div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;">'
+    +'<i class="ti '+t.i+'" style="font-size:15px;color:'+t.c+';"></i>'
+    +'<strong style="font-size:13px;color:'+t.c+';">'+t.h+'</strong></div>'
+    +'<p style="font-size:12px;line-height:1.65;color:var(--color-text2);">'+t.b+'</p></div>'
+  ).join('');
+  document.getElementById('tab-tips').innerHTML=
+    '<p style="font-size:13px;font-weight:500;margin-bottom:10px;">エースアカデミー 勉強法の大原則</p>'+th;
+}
+
+function togSj(sid){
+  const el=document.getElementById('sb-'+sid);
+  const ch=document.getElementById('ch-'+sid);
+  el.classList.toggle('on');
+  if(ch)ch.style.transform=el.classList.contains('on')?'rotate(180deg)':'';
+}
+function togLf(bid){document.getElementById('lf-'+bid).classList.toggle('on');}
+
+function svLog(bid,sid){
+  const pv=parseInt(document.getElementById('ip-'+bid).value);
+  if(!isNaN(pv))ST.books[bid].pr=Math.min(100,Math.max(0,pv));
+  ST.books[bid].td=true;sv();
+  rHome();rRecord();
+  const el=document.getElementById('sb-'+sid);
+  const ch=document.getElementById('ch-'+sid);
+  if(el){el.classList.add('on');}
+  if(ch){ch.style.transform='rotate(180deg)';}
+}
+
+function addCy(bid,sid){
+  ST.books[bid].cy+=1;ST.books[bid].pr=0;ST.books[bid].td=true;sv();
+  rHome();rRecord();
+  const el=document.getElementById('sb-'+sid);
+  const ch=document.getElementById('ch-'+sid);
+  if(el){el.classList.add('on');}
+  if(ch){ch.style.transform='rotate(180deg)';}
+}
+
+document.getElementById('dd').textContent=fmtDate();
+rHome();rRecord();rTips();
+</script>
+</body>
+</html>
